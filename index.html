@@ -115,7 +115,6 @@ input:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(61,139,255,.25)}
       <div class="num" id="cNo">–</div>
       <div class="lbl" id="cAt"></div>
       <div class="note" id="survey">📝 แบบประเมินกิจกรรมจะเปิดให้ทำในช่วงท้ายงาน</div>
-      <button class="link" id="chkAgain">เช็กอินให้คนอื่น</button>
     </div>
   </section>
 
@@ -211,7 +210,6 @@ async function checkin(key, btn){
     $("chkForm").hidden = true; $("chkDone").hidden = false;
   }catch(_){ btn.textContent="เช็กอิน"; btn.style.pointerEvents=""; $("chkErr").textContent="เช็กอินไม่สำเร็จ ลองใหม่อีกครั้ง"; }
 }
-$("chkAgain").onclick = () => { $("q").value=""; $("results").replaceChildren(); $("chkDone").hidden=true; $("chkForm").hidden=false; $("q").focus(); };
 </script>
 </body>
 </html>
