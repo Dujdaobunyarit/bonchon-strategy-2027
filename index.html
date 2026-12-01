@@ -36,7 +36,7 @@ input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#07090e
 input:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(61,139,255,.25)}
 .btn{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;cursor:pointer;margin-top:20px;padding:14px;border-radius:12px;font-weight:800;font-style:italic;font-size:18px;letter-spacing:.5px;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,var(--red),#a00c12);box-shadow:0 6px 24px rgba(227,18,27,.35)}
 .btn.blue{background:linear-gradient(135deg,var(--blue),#0b2f8c);box-shadow:0 6px 24px rgba(20,82,230,.35)}
-.btn:disabled,.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.btn:disabled,.btn[disabled],.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
 .err{color:#ff8a8a;font-size:14px;margin-top:10px;min-height:1em}
 .result{text-align:center;padding:8px 0}
 .result .lbl{color:var(--mute);font-size:14px}
@@ -50,7 +50,7 @@ input:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(61,139,255,.25)}
 .list{margin-top:12px;display:grid;gap:8px}
 .item{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#07090e}
 .item .n{flex:1;min-width:0}
-.item .n div{font-weight:600}
+.item .n div{font-weight:600;overflow-wrap:anywhere}
 .item .n small{color:var(--mute)}
 .item button{all:unset;cursor:pointer;padding:8px 14px;border-radius:10px;font-weight:600;background:var(--blue);color:#fff;white-space:nowrap}
 .item.done button{background:#1f6f3a}
@@ -69,51 +69,32 @@ input:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(61,139,255,.25)}
     <div class="meta"><i>📅 3 Dec 2026 · 12:30</i><i>📍 Amara Bangkok Hotel</i><i>👕 Red / Blue</i></div>
   </div>
 
-  <div class="tabs" role="tablist">
-    <button class="r" role="tab" id="t-reg" aria-selected="true">ลงทะเบียน</button>
-    <button class="b" role="tab" id="t-chk" aria-selected="false">เช็กอินหน้างาน</button>
-  </div>
-
-  <!-- REGISTER -->
-  <section class="card" id="p-reg">
-    <div id="regForm">
-      <h2>Register</h2>
-      <p class="hint">ลงทะเบียนเพื่อรับหมายเลขจับฉลากของขวัญ</p>
-      <label for="email">อีเมลบริษัท <small>(@minor.com)</small></label>
-      <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="name_xx@minor.com">
-      <label for="name">ชื่อ-นามสกุล ภาษาอังกฤษ</label>
-      <input id="name" autocomplete="name" placeholder="Firstname Lastname">
-      <label for="pos">ตำแหน่ง</label>
-      <input id="pos" placeholder="เช่น Executive Learning">
-      <button class="btn" id="regBtn">ลงทะเบียน 🥊</button>
-      <div class="err" id="regErr"></div>
-    </div>
-    <div id="regDone" class="result" hidden>
-      <div class="lbl">หมายเลขจับฉลากของคุณ</div>
-      <div class="num" id="rNo">–</div>
-      <div class="who" id="rName"></div>
-      <div class="pos" id="rPos"></div>
-      <div class="note">🎁 <b>ของขวัญจับฉลาก:</b> มูลค่า 100 บาทขึ้นไป ธีมสีแดงหรือสีน้ำเงิน<br><b>(ห้ามนำของกินมาจับ)</b><br>📸 แคปหน้าจอนี้เก็บไว้ได้เลย</div>
-    </div>
-  </section>
-
-  <!-- CHECK-IN -->
-  <section class="card" id="p-chk" hidden>
+  <section class="card">
     <div id="chkForm">
-      <h2>Check-in</h2>
-      <p class="hint">พิมพ์ชื่อภาษาอังกฤษ แล้วกดเช็กอินที่ชื่อของคุณ</p>
-      <label for="q">ค้นหาชื่อ</label>
-      <input id="q" autocomplete="off" placeholder="พิมพ์อย่างน้อย 2 ตัวอักษร เช่น Dujdao">
+      <h2>Register &amp; Check-in</h2>
+      <p class="hint">พิมพ์ชื่อหรืออีเมลของคุณ แล้วกดเช็กอินเพื่อรับหมายเลขจับฉลาก</p>
+      <label for="q">อีเมล หรือ ชื่อภาษาอังกฤษ</label>
+      <input id="q" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="เช่น dujdao">
       <div class="list" id="results"></div>
       <div class="err" id="chkErr"></div>
+      <button class="link" id="openWalk" hidden>ไม่พบอีเมลของคุณ? ลงทะเบียนใหม่ที่นี่</button>
+      <div id="walk" hidden>
+        <label for="wEmail">อีเมลบริษัท <small>(@minor.com)</small></label>
+        <input id="wEmail" type="email" inputmode="email" autocapitalize="none" placeholder="name_xx@minor.com">
+        <label for="wName">ชื่อ-นามสกุล ภาษาอังกฤษ</label>
+        <input id="wName" placeholder="Firstname Lastname">
+        <button class="btn" id="walkBtn">ลงทะเบียนและเช็กอิน 🥊</button>
+        <div class="err" id="walkErr"></div>
+      </div>
     </div>
     <div id="chkDone" class="result" hidden>
       <div class="ok">✅</div>
       <div class="who" id="cName"></div>
+      <div class="pos" id="cEmail"></div>
       <div class="lbl" style="margin-top:10px">หมายเลขจับฉลากของคุณ</div>
       <div class="num" id="cNo">–</div>
       <div class="lbl" id="cAt"></div>
-      <div class="note" id="survey">📝 แบบประเมินกิจกรรมจะเปิดให้ทำในช่วงท้ายงาน</div>
+      <div class="note">🎁 <b>ของขวัญจับฉลาก:</b> มูลค่า 100 บาทขึ้นไป ธีมสีแดงหรือสีน้ำเงิน <b>(ห้ามนำของกินมาจับ)</b><br>📸 แคปหน้าจอนี้เก็บไว้ได้เลย</div>
     </div>
   </section>
 
@@ -123,8 +104,6 @@ input:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(61,139,255,.25)}
 <script>
 const SB = "https://gwzsjlxvvpuslevlfqdt.supabase.co";
 const KEY = "sb_publishable_krV9mWs-5fZEXEGNUfVrcw_5t64sWCd";
-// ใส่ลิงก์แบบประเมินตรงนี้เมื่อพร้อม (เช่น Microsoft Forms) แล้วปุ่มจะขึ้นหลังเช็กอิน
-const SURVEY_URL = "";
 
 async function rpc(fn, body){
   const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, {method:"POST",
@@ -135,79 +114,59 @@ async function rpc(fn, body){
 }
 const $ = id => document.getElementById(id);
 
-// tabs
-function show(tab){
-  const reg = tab==="reg";
-  $("t-reg").setAttribute("aria-selected", reg); $("t-chk").setAttribute("aria-selected", !reg);
-  $("p-reg").hidden = !reg; $("p-chk").hidden = reg;
-  history.replaceState(null,"", reg ? location.pathname : "?mode=checkin");
-  (reg ? $("email") : $("q")).focus({preventScroll:true});
-}
-$("t-reg").onclick = () => show("reg");
-$("t-chk").onclick = () => show("chk");
-if (new URLSearchParams(location.search).get("mode")==="checkin") show("chk");
-
-// register
-$("email").addEventListener("blur", async () => {
-  const e = $("email").value.trim(); if(!/@minor\.com$/i.test(e)) return;
-  try{ const r = await rpc("strat27_lookup",{p_email:e});
-    if(r && r.found){ if(!$("name").value) $("name").value = r.name; if(!$("pos").value && r.position) $("pos").value = r.position; }
-  }catch(_){}
-});
-$("regBtn").onclick = async () => {
-  const e=$("email").value.trim(), n=$("name").value.trim(), p=$("pos").value.trim();
-  $("regErr").textContent = "";
-  if(!/^[^@\s]+@minor\.com$/i.test(e)) return $("regErr").textContent = "กรุณาใช้อีเมลบริษัท @minor.com";
-  if(!n) return $("regErr").textContent = "กรุณากรอกชื่อ-นามสกุลภาษาอังกฤษ";
-  $("regBtn").disabled = true; $("regBtn").textContent = "กำลังบันทึก...";
-  try{
-    const r = await rpc("strat27_register",{p_email:e,p_name:n,p_position:p});
-    if(!r.ok) throw new Error(r.error);
-    $("rNo").textContent = r.no; $("rName").textContent = r.name; $("rPos").textContent = r.position || "";
-    $("regForm").hidden = true; $("regDone").hidden = false;
-  }catch(err){ $("regErr").textContent = "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง หรือแจ้งทีมงาน"; }
-  finally{ $("regBtn").disabled = false; $("regBtn").textContent = "ลงทะเบียน 🥊"; }
-};
-
-// check-in
 let timer, seq = 0;
 $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(search, 250); });
 async function search(){
   const q = $("q").value.trim(), box = $("results"), my = ++seq;
   $("chkErr").textContent = "";
-  if(q.length < 2){ box.replaceChildren(); return; }
+  if(q.length < 3){ box.replaceChildren(); $("openWalk").hidden = true; return; }
   try{
-    const rows = await rpc("strat27_search",{p_q:q});
+    const rows = await rpc("strat27_find",{p_q:q});
     if(my !== seq) return;
     box.replaceChildren();
-    if(!rows.length){ const d=document.createElement("div"); d.className="empty"; d.textContent="ไม่พบชื่อ ลองพิมพ์ชื่อจริงหรือนามสกุลภาษาอังกฤษ หรือติดต่อทีมงาน"; box.append(d); return; }
+    $("openWalk").hidden = false;
+    if(!rows.length){ const d=document.createElement("div"); d.className="empty"; d.textContent="ไม่พบอีเมลนี้ ลองพิมพ์ใหม่ หรือลงทะเบียนใหม่ด้านล่าง"; box.append(d); return; }
     for(const r of rows){
       const it=document.createElement("div"); it.className="item"+(r.checked_in?" done":"");
       const n=document.createElement("div"); n.className="n";
-      const a=document.createElement("div"); a.textContent=r.name_en;
-      const s=document.createElement("small"); s.textContent=r.email_hint;
+      const a=document.createElement("div"); a.textContent=r.email;
+      const s=document.createElement("small"); s.textContent=r.name_en;
       n.append(a,s);
-      const b=document.createElement("button"); b.textContent = r.checked_in ? "เช็กอินแล้ว ✓" : "เช็กอิน";
-      b.onclick = () => checkin(r.key, b);
+      const b=document.createElement("button"); b.textContent = r.checked_in ? "ดูหมายเลข ✓" : "เช็กอิน";
+      b.onclick = () => checkin(r, b);
       it.append(n,b); box.append(it);
     }
   }catch(_){ $("chkErr").textContent = "เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง"; }
 }
-async function checkin(key, btn){
-  btn.textContent = "..."; btn.style.pointerEvents="none";
-  try{
-    const r = await rpc("strat27_checkin",{p_key:key});
-    if(!r.ok) throw 0;
-    $("cName").textContent = r.name; $("cNo").textContent = r.no;
-    $("cAt").textContent = "เช็กอินเวลา " + new Date(r.at).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}) + " น.";
-    if (SURVEY_URL.startsWith("https://")) {
-      const s=$("survey"); s.replaceChildren();
-      const a=document.createElement("a"); a.href=SURVEY_URL; a.target="_blank"; a.rel="noopener"; a.className="btn blue"; a.style.marginTop="0"; a.textContent="ทำแบบประเมินกิจกรรม 📝";
-      s.style.border="0"; s.style.padding="0"; s.append(a);
-    }
-    $("chkForm").hidden = true; $("chkDone").hidden = false;
-  }catch(_){ btn.textContent="เช็กอิน"; btn.style.pointerEvents=""; $("chkErr").textContent="เช็กอินไม่สำเร็จ ลองใหม่อีกครั้ง"; }
+function done(r, email){
+  $("cName").textContent = r.name; $("cEmail").textContent = email; $("cNo").textContent = r.no;
+  $("cAt").textContent = "เช็กอินเวลา " + new Date(r.at).toLocaleTimeString("th-TH",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"}) + " น.";
+  $("chkForm").hidden = true; $("chkDone").hidden = false; scrollTo({top:0,behavior:"smooth"});
 }
+async function checkin(row, btn){
+  const old = btn.textContent; btn.textContent = "..."; btn.style.pointerEvents="none";
+  try{
+    const r = await rpc("strat27_checkin",{p_key:row.key});
+    if(!r.ok) throw 0;
+    done(r, row.email);
+  }catch(_){ btn.textContent=old; btn.style.pointerEvents=""; $("chkErr").textContent="เช็กอินไม่สำเร็จ ลองใหม่อีกครั้ง"; }
+}
+$("openWalk").onclick = () => { $("walk").hidden = false; $("openWalk").hidden = true;
+  const q=$("q").value.trim(); if(q.includes("@")) $("wEmail").value=q; else if(q && !q.includes(" ")) $("wEmail").value=q+"@minor.com"; $("wName").focus(); };
+$("walkBtn").onclick = async () => {
+  const e=$("wEmail").value.trim().toLowerCase(), n=$("wName").value.trim();
+  $("walkErr").textContent = "";
+  if(!/^[^@\s]+@minor\.com$/i.test(e)) return $("walkErr").textContent = "กรุณาใช้อีเมลบริษัท @minor.com";
+  if(!n) return $("walkErr").textContent = "กรุณากรอกชื่อ-นามสกุลภาษาอังกฤษ";
+  $("walkBtn").disabled = true; $("walkBtn").textContent = "กำลังบันทึก...";
+  try{
+    const r = await rpc("strat27_walkin",{p_email:e,p_name:n});
+    if(!r.ok) throw 0;
+    done(r, e);
+  }catch(_){ $("walkErr").textContent = "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง หรือแจ้งทีมงาน"; }
+  $("walkBtn").disabled = false; $("walkBtn").textContent = "ลงทะเบียนและเช็กอิน 🥊";
+};
+$("q").focus({preventScroll:true});
 </script>
 </body>
 </html>
