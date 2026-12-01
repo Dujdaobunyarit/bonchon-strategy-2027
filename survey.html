@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>แบบประเมิน · Bonchon Strategy 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,600;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e3121b;--red2:#ff3b3b;--blue:#1452e6;--blue2:#3d8bff;--ink:#f4f6fb;--mute:#9aa3b5;--line:#2a2f3c;--gold:#fbbf24}
+*{box-sizing:border-box}
+html,body{margin:0;background:#05060a;color:var(--ink);font-family:Kanit,system-ui,sans-serif}
+body{min-height:100vh;background:radial-gradient(60% 40% at 0% 20%,rgba(227,18,27,.25),transparent 70%),radial-gradient(60% 40% at 100% 20%,rgba(20,82,230,.25),transparent 70%),#05060a}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 48px;position:relative}
+.wrap:before,.wrap:after{content:"";position:fixed;top:0;bottom:0;width:4px}
+.wrap:before{left:0;background:linear-gradient(var(--red),var(--red2));box-shadow:0 0 18px var(--red)}
+.wrap:after{right:0;background:linear-gradient(var(--blue),var(--blue2));box-shadow:0 0 18px var(--blue)}
+.hero{display:block;width:calc(100% + 32px);margin:0 -16px;aspect-ratio:724/320;object-fit:cover}
+.title{text-align:center;margin:-2px 0 16px}
+.title h1{margin:0;font-size:26px;font-style:italic;font-weight:800;text-transform:uppercase}
+.title h1 span{color:var(--red2)}
+.title p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.sec{background:linear-gradient(180deg,#141824,#0c0f16);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.sec h2{margin:0 0 4px;font-size:17px;font-style:italic;font-weight:800;text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.sec h2 b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--red);font-style:normal;font-size:14px}
+.sec:nth-of-type(even) h2 b{background:var(--blue)}
+.q{padding:14px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q .t{font-size:15px;margin-bottom:10px}
+.q .t i{color:var(--mute);font-style:normal;font-weight:600;margin-right:4px}
+.q .t small{color:var(--mute)}
+.q.miss .t{color:#ff9a9a}
+.stars{display:flex;gap:6px}
+.stars button{all:unset;cursor:pointer;flex:1;text-align:center;padding:8px 0 6px;border-radius:10px;background:#07090e;border:1.5px solid var(--line);font-size:22px;line-height:1;color:#3a4152;transition:transform .08s}
+.stars button small{display:block;font-size:11px;color:var(--mute);margin-top:3px}
+.stars button.on{color:var(--gold);border-color:#6b5414;background:#1a1508}
+.stars button:active{transform:scale(.94)}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{all:unset;cursor:pointer;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:#07090e;font-size:14px}
+.chips button.on{border-color:var(--blue2);background:rgba(20,82,230,.25)}
+textarea{width:100%;min-height:84px;font:inherit;font-size:16px;color:var(--ink);background:#07090e;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;resize:vertical}
+textarea:focus{border-color:var(--blue2)}
+.btn{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;cursor:pointer;padding:15px;border-radius:12px;font-weight:800;font-style:italic;font-size:18px;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,var(--red),#a00c12);box-shadow:0 6px 24px rgba(227,18,27,.35)}
+.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.err{color:#ff8a8a;font-size:14px;margin-top:10px;text-align:center;min-height:1em}
+.done{text-align:center;padding:30px 18px}
+.done .big{font-size:64px}
+.done h2{justify-content:center;font-size:24px}
+.done p{color:#cdd3e0}
+.belt{display:block;width:calc(100% + 32px);margin:24px -16px 0;opacity:.9}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="hero" src="hero.jpg" alt="Bonchon Strategy Workshop">
+  <div class="title">
+    <h1>แบบประเมิน<span>กิจกรรม</span></h1>
+    <p>ช่วยเราพัฒนางานปีหน้าให้ดียิ่งขึ้น · ไม่ระบุชื่อ · ใช้เวลา ~3 นาที</p>
+  </div>
+
+  <form id="form" novalidate></form>
+
+  <section class="sec done" id="done" hidden>
+    <div class="big">🥊</div>
+    <h2>ขอบคุณสำหรับคำตอบ!</h2>
+    <p>ความเห็นของคุณจะช่วยให้งานปีหน้า<br>"KNOCK OUT" กว่าเดิม 💥</p>
+  </section>
+
+  <img class="belt" src="belt.jpg" alt="">
+</div>
+
+<script>
+const SB = "https://gwzsjlxvvpuslevlfqdt.supabase.co";
+const KEY = "sb_publishable_krV9mWs-5fZEXEGNUfVrcw_5t64sWCd";
+const SECTIONS = [
+  {title:"ภาพรวม", qs:[{id:"q1", type:"star", t:"ความพึงพอใจต่องานในภาพรวม"}]},
+  {title:"สถานที่และอาหาร", qs:[
+    {id:"q2", type:"star", t:"ความสะดวกในการเดินทางมา Amara Bangkok"},
+    {id:"q3", type:"star", t:"ห้อง Tanjong Pagar Grand Ballroom (เสียง แสง อุณหภูมิ ที่นั่ง)"},
+    {id:"q4", type:"star", t:"อาหารกลางวันที่ Element (B1)"},
+    {id:"q5", type:"star", t:"อาหารและเครื่องดื่มช่วงปาร์ตี้"}]},
+  {title:"กิจกรรม", qs:[
+    {id:"q6", type:"star", t:"2027 Vision Board — สนุก และช่วยให้เห็นเป้าหมายปีหน้าร่วมกัน"},
+    {id:"q7", type:"star", t:"ปาร์ตี้ FIGHT FOR FUN, PARTY LIKE A CHAMP!"},
+    {id:"q8", type:"star", t:"ศึกชิงจับของขวัญ ทีมแดง ปะทะ ทีมน้ำเงิน"},
+    {id:"q9", type:"star", t:"บรรยากาศการสร้างความสัมพันธ์ระหว่างทีม / แผนก"}]},
+  {title:"เพื่อพัฒนาปีหน้า", qs:[
+    {id:"q10", type:"multi", t:"ช่วงไหนที่คุณชอบที่สุด", hint:"เลือกได้มากกว่า 1", opts:["Lunch","Vision Board","ปาร์ตี้","จับฉลากของขวัญ","สถานที่"]},
+    {id:"q11", type:"multi", t:"ปีหน้าควรปรับปรุงเรื่องไหน", hint:"เลือกได้มากกว่า 1", opts:["สถานที่","อาหาร","กิจกรรม","ของขวัญ / จับฉลาก","อื่น ๆ"]},
+    {id:"q12", type:"text", t:"ไอเดียกิจกรรม ธีม หรือสถานที่ที่อยากให้มีปีหน้า", hint:"ไม่บังคับ"},
+    {id:"q13", type:"text", t:"ข้อเสนอแนะเพิ่มเติม", hint:"ไม่บังคับ"}]}
+];
+const LABELS = ["ปรับปรุง","พอใช้","ดี","ดีมาก","ยอดเยี่ยม"];
+const ans = {};
+const form = document.getElementById("form");
+let n = 0;
+SECTIONS.forEach((s, si) => {
+  const sec = document.createElement("section"); sec.className = "sec";
+  const h = document.createElement("h2"); const b = document.createElement("b"); b.textContent = si+1; h.append(b, s.title); sec.append(h);
+  for (const q of s.qs) {
+    n++;
+    const box = document.createElement("div"); box.className = "q"; box.id = "box-"+q.id;
+    const t = document.createElement("div"); t.className = "t";
+    const num = document.createElement("i"); num.textContent = n + ".";
+    t.append(num, q.t); if (q.hint) { const sm=document.createElement("small"); sm.textContent = " ("+q.hint+")"; t.append(sm); }
+    box.append(t);
+    if (q.type === "star") {
+      const row = document.createElement("div"); row.className = "stars"; row.setAttribute("role","radiogroup");
+      for (let v=1; v<=5; v++) {
+        const btn = document.createElement("button"); btn.type="button"; btn.setAttribute("aria-label", v+" ดาว");
+        btn.append("★"); const sm=document.createElement("small"); sm.textContent=v; btn.append(sm);
+        btn.onclick = () => { ans[q.id]=v; box.classList.remove("miss"); [...row.children].forEach((c,i)=>c.classList.toggle("on", i<v)); };
+        row.append(btn);
+      }
+      const sc = document.createElement("div"); sc.className="scale";
+      const l=document.createElement("span"); l.textContent="1 = "+LABELS[0]; const r=document.createElement("span"); r.textContent="5 = "+LABELS[4]; sc.append(l,r);
+      box.append(row, sc);
+    } else if (q.type === "multi") {
+      ans[q.id] = [];
+      const row = document.createElement("div"); row.className="chips";
+      for (const o of q.opts) {
+        const btn = document.createElement("button"); btn.type="button"; btn.textContent=o;
+        btn.onclick = () => { const a=ans[q.id], i=a.indexOf(o); i<0 ? a.push(o) : a.splice(i,1); btn.classList.toggle("on", i<0); };
+        row.append(btn);
+      }
+      box.append(row);
+    } else {
+      const ta = document.createElement("textarea"); ta.maxLength = 2000; ta.placeholder = "พิมพ์คำตอบที่นี่...";
+      ta.oninput = () => ans[q.id] = ta.value; box.append(ta);
+    }
+    sec.append(box);
+  }
+  form.append(sec);
+});
+const sub = document.createElement("div");
+const btn = document.createElement("button"); btn.type="submit"; btn.className="btn"; btn.textContent="ส่งแบบประเมิน 🥊";
+const err = document.createElement("div"); err.className="err";
+sub.append(btn, err); form.append(sub);
+
+function finish(){ form.hidden = true; document.getElementById("done").hidden = false; scrollTo({top:0,behavior:"smooth"}); }
+if (localStorage.getItem("s27survey") === "done") finish();
+
+form.onsubmit = async e => {
+  e.preventDefault(); err.textContent = "";
+  const miss = []; for (let i=1;i<=9;i++) if(!ans["q"+i]) miss.push("q"+i);
+  miss.forEach(id => document.getElementById("box-"+id).classList.add("miss"));
+  if (miss.length) { err.textContent = "กรุณาให้คะแนนให้ครบทุกข้อ (ข้อที่ยังไม่ได้ตอบเป็นสีแดง)"; document.getElementById("box-"+miss[0]).scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  btn.setAttribute("aria-disabled","true"); btn.textContent = "กำลังส่ง...";
+  try {
+    const r = await fetch(`${SB}/rest/v1/rpc/strat27_submit_survey`, {method:"POST",
+      headers:{"Content-Type":"application/json", apikey:KEY, Authorization:"Bearer "+KEY}, body:JSON.stringify({p:ans})});
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw 0;
+    localStorage.setItem("s27survey","done"); finish();
+  } catch(_) { err.textContent = "ส่งไม่สำเร็จ ลองใหม่อีกครั้ง"; }
+  btn.removeAttribute("aria-disabled"); btn.textContent = "ส่งแบบประเมิน 🥊";
+};
+</script>
+</body>
+</html>

@@ -52,6 +52,20 @@ tbody tr:hover{background:#0f1320}
 .pill.no{background:#1b2030;color:var(--mute)}
 .pill.walk{background:rgba(250,204,21,.15);color:#fde68a}
 .empty{color:var(--mute);text-align:center;padding:24px}
+.vtabs{display:inline-flex;gap:6px;background:#0b0e15;border:1px solid var(--line);padding:5px;border-radius:12px;margin-bottom:14px}
+.vtabs button{all:unset;cursor:pointer;padding:8px 16px;border-radius:8px;font-weight:600;color:var(--mute)}
+.vtabs button[aria-selected=true]{background:linear-gradient(135deg,var(--blue),#0b2f8c);color:#fff}
+.h3{margin:0 0 12px;font-size:15px;color:var(--mute);font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) 140px 44px;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid #1b2030}
+.hb:last-child{border-bottom:0}
+.hb .tr{height:10px;border-radius:99px;background:#1b2030;overflow:hidden}
+.hb .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--blue2))}
+.hb b{text-align:right;font-style:italic}
+.txt{margin:0;padding-left:18px;max-height:320px;overflow:auto;font-size:14px;line-height:1.5}
+.txt li{margin-bottom:8px}
+.txt .none{list-style:none;margin-left:-18px;color:var(--mute)}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}.hb{grid-template-columns:minmax(0,1fr) 70px 40px}}
 [hidden]{display:none!important}
 @media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -73,6 +87,33 @@ tbody tr:hover{background:#0f1320}
   </section>
 
   <main id="app" hidden>
+    <div class="vtabs">
+      <button id="vt-chk" aria-selected="true">✅ เช็กอิน</button>
+      <button id="vt-sv" aria-selected="false">📝 แบบประเมิน</button>
+    </div>
+    <div id="viewSv" hidden>
+      <div class="stats">
+        <div class="card stat"><div class="k">ผู้ตอบแบบประเมิน</div><div class="v" id="svN">–</div></div>
+        <div class="card stat"><div class="k">คะแนนภาพรวม (ข้อ 1)</div><div class="v" id="svQ1">–</div></div>
+        <div class="card stat"><div class="k">เฉลี่ยทุกข้อ (1–9)</div><div class="v" id="svAll">–</div></div>
+        <div class="card stat"><div class="k">ตอบล่าสุด</div><div class="v" id="svLast" style="font-size:20px">–</div></div>
+      </div>
+      <div class="tools">
+        <button class="btn ghost" id="svRefresh">↻ รีเฟรช</button>
+        <button class="btn blue" id="svExport">⬇ Export Excel แบบประเมิน</button>
+        <span class="upd" id="svUpd"></span>
+      </div>
+      <div class="card" style="margin-bottom:14px"><h3 class="h3">คะแนนเฉลี่ยรายข้อ</h3><div id="svBars"></div></div>
+      <div class="grid2">
+        <div class="card"><h3 class="h3">ช่วงที่ชอบที่สุด (ข้อ 10)</h3><div id="svQ10"></div></div>
+        <div class="card"><h3 class="h3">ควรปรับปรุง (ข้อ 11)</h3><div id="svQ11"></div></div>
+      </div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="card"><h3 class="h3">ไอเดียปีหน้า (ข้อ 12)</h3><ul class="txt" id="svQ12"></ul></div>
+        <div class="card"><h3 class="h3">ข้อเสนอแนะ (ข้อ 13)</h3><ul class="txt" id="svQ13"></ul></div>
+      </div>
+    </div>
+    <div id="viewChk">
     <div class="stats">
       <div class="card stat"><div class="k">ผู้ได้รับเชิญ</div><div class="v" id="sInv">–</div></div>
       <div class="card stat"><div class="k">ลงทะเบียนแล้ว</div><div class="v" id="sReg">–</div><div class="bar"><i id="bReg" style="width:0"></i></div></div>
@@ -97,6 +138,7 @@ tbody tr:hover{background:#0f1320}
         <thead><tr><th>หมายเลข</th><th>ชื่อ-นามสกุล</th><th>อีเมล</th><th>ตำแหน่ง</th><th>ลงทะเบียน</th><th>เช็กอิน</th><th>ประเภท</th></tr></thead>
         <tbody id="tb"></tbody>
       </table>
+    </div>
     </div>
     <p style="text-align:right;margin-top:14px"><button class="btn ghost" id="logout">ออกจากระบบ</button></p>
   </main>
@@ -177,7 +219,7 @@ async function start(){
     if(await load()){
       sessionStorage.setItem("s27pass", PASS);
       $("login").hidden = true; $("app").hidden = false;
-      clearInterval(timer); timer = setInterval(()=>load().catch(()=>{}), 30000);
+      clearInterval(timer); timer = setInterval(()=>{ load().catch(()=>{}); if(!$("viewSv").hidden) loadSv().catch(()=>{}); }, 30000);
     } else { sessionStorage.removeItem("s27pass"); $("loginErr").textContent = "User หรือรหัสผ่านไม่ถูกต้อง"; }
   }catch(_){ $("loginErr").textContent = "เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง"; }
   $("loginBtn").removeAttribute("aria-disabled"); $("loginBtn").textContent="เข้าสู่ระบบ";
@@ -188,6 +230,66 @@ $("loginBtn").onclick = () => { PASS = creds(); start(); };
 $("refresh").onclick = () => load().catch(()=>{});
 $("q").addEventListener("input", render); $("f").addEventListener("change", render);
 $("logout").onclick = () => { sessionStorage.removeItem("s27pass"); location.reload(); };
+// ---------- แบบประเมิน ----------
+const SVQ = ["ความพึงพอใจต่องานในภาพรวม","ความสะดวกในการเดินทางมา Amara Bangkok","ห้อง Tanjong Pagar Grand Ballroom","อาหารกลางวันที่ Element (B1)","อาหารและเครื่องดื่มช่วงปาร์ตี้","2027 Vision Board","ปาร์ตี้ FIGHT FOR FUN","ศึกชิงจับของขวัญ แดง ปะทะ น้ำเงิน","บรรยากาศความสัมพันธ์ระหว่างทีม"];
+const Q10 = ["Lunch","Vision Board","ปาร์ตี้","จับฉลากของขวัญ","สถานที่"], Q11 = ["สถานที่","อาหาร","กิจกรรม","ของขวัญ / จับฉลาก","อื่น ๆ"];
+let SV = [];
+const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
+async function loadSv(){
+  const r = await fetch(`${SB}/rest/v1/rpc/strat27_admin_survey`, {method:"POST",
+    headers:{"Content-Type":"application/json", apikey:KEY, Authorization:"Bearer "+KEY}, body:JSON.stringify({p_pass:PASS})});
+  const d = await r.json(); if(!d.ok) return;
+  SV = d.rows; renderSv();
+  $("svUpd").textContent = "อัปเดตล่าสุด " + new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+function hbar(label, val, max, txt){
+  const row=document.createElement("div"); row.className="hb";
+  const l=document.createElement("span"); l.textContent=label;
+  const tr=document.createElement("div"); tr.className="tr"; const i=document.createElement("i"); i.style.width=(max?val/max*100:0)+"%"; tr.append(i);
+  const b=document.createElement("b"); b.textContent=txt; row.append(l,tr,b); return row;
+}
+function renderSv(){
+  const N = SV.length;
+  $("svN").textContent = N;
+  $("svQ1").textContent = N ? avg(SV.map(s=>s.q1)).toFixed(2) : "–";
+  $("svAll").textContent = N ? avg(SV.flatMap(s=>[1,2,3,4,5,6,7,8,9].map(i=>s["q"+i]))).toFixed(2) : "–";
+  $("svLast").textContent = N ? fmt(SV[N-1].created_at) : "–";
+  $("svBars").replaceChildren(...SVQ.map((t,i)=>{ const a=avg(SV.map(s=>s["q"+(i+1)])); return hbar((i+1)+". "+t, a, 5, N?a.toFixed(2):"–"); }));
+  for (const [id,opts] of [["q10",Q10],["q11",Q11]]) {
+    const c = Object.fromEntries(opts.map(o=>[o,0])); SV.forEach(s=>(s[id]||[]).forEach(o=>c[o]=(c[o]||0)+1));
+    $("svQ"+id.slice(1)).replaceChildren(...Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([o,v])=>hbar(o, v, N, v+" คน")));
+  }
+  for (const id of ["q12","q13"]) {
+    const ul=$("svQ"+id.slice(1)), items=SV.filter(s=>s[id]).map(s=>s[id]); ul.replaceChildren();
+    if(!items.length){ const li=document.createElement("li"); li.className="none"; li.textContent="ยังไม่มีคำตอบ"; ul.append(li); }
+    for(const t of items){ const li=document.createElement("li"); li.textContent=t; ul.append(li); }
+  }
+}
+$("svRefresh").onclick = () => loadSv().catch(()=>{});
+$("svExport").onclick = async () => {
+  $("svExport").setAttribute("aria-disabled","true");
+  try{ await loadSv(); }catch(_){}
+  const wb = XLSX.utils.book_new(), N = SV.length;
+  const sum = [["Bonchon Strategy 2027 · สรุปผลแบบประเมิน"],["จำนวนผู้ตอบ", N],[],["ข้อ","หัวข้อ","คะแนนเฉลี่ย (เต็ม 5)","5","4","3","2","1"]];
+  SVQ.forEach((t,i)=>{ const v=SV.map(s=>s["q"+(i+1)]); sum.push([i+1,t,N?+avg(v).toFixed(2):"",...[5,4,3,2,1].map(k=>v.filter(x=>x===k).length)]); });
+  sum.push([],["ข้อ 10 · ช่วงที่ชอบที่สุด","จำนวนคน"]); Q10.forEach(o=>sum.push([o, SV.filter(s=>(s.q10||[]).includes(o)).length]));
+  sum.push([],["ข้อ 11 · ควรปรับปรุง","จำนวนคน"]); Q11.forEach(o=>sum.push([o, SV.filter(s=>(s.q11||[]).includes(o)).length]));
+  const ws1 = XLSX.utils.aoa_to_sheet(sum); ws1["!cols"]=[{wch:30},{wch:40},{wch:18},{wch:6},{wch:6},{wch:6},{wch:6},{wch:6}];
+  XLSX.utils.book_append_sheet(wb, ws1, "สรุปผล");
+  const raw = SV.map((s,k)=>{ const o={"ลำดับ":k+1,"เวลาที่ตอบ":fmt(s.created_at)}; SVQ.forEach((t,i)=>o[(i+1)+". "+t]=s["q"+(i+1)]);
+    o["10. ช่วงที่ชอบที่สุด"]=(s.q10||[]).join(", "); o["11. ควรปรับปรุง"]=(s.q11||[]).join(", "); o["12. ไอเดียปีหน้า"]=s.q12||""; o["13. ข้อเสนอแนะ"]=s.q13||""; return o; });
+  const ws2 = XLSX.utils.json_to_sheet(raw.length?raw:[{"ลำดับ":"ยังไม่มีคำตอบ"}]); ws2["!cols"]=[{wch:7},{wch:16},...SVQ.map(()=>({wch:14})),{wch:30},{wch:30},{wch:45},{wch:45}];
+  XLSX.utils.book_append_sheet(wb, ws2, "คำตอบทั้งหมด");
+  const stamp = new Date().toLocaleString("sv-SE",{timeZone:"Asia/Bangkok"}).slice(0,16).replace(/[-: ]/g,"");
+  XLSX.writeFile(wb, `Strategy2027_Survey_${stamp}.xlsx`);
+  $("svExport").removeAttribute("aria-disabled");
+};
+function view(v){
+  $("vt-chk").setAttribute("aria-selected", v==="chk"); $("vt-sv").setAttribute("aria-selected", v==="sv");
+  $("viewChk").hidden = v!=="chk"; $("viewSv").hidden = v!=="sv";
+  if(v==="sv") loadSv().catch(()=>{});
+}
+$("vt-chk").onclick = () => view("chk"); $("vt-sv").onclick = () => view("sv");
 if(PASS) start();
 </script>
 </body>
