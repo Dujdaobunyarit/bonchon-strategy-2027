@@ -66,7 +66,8 @@ tbody tr:hover{background:#0f1320}
   <section class="card login" id="login">
     <h2>เข้าสู่ระบบหลังบ้าน</h2>
     <p style="color:var(--mute);margin:0;font-size:14px">สำหรับทีมงานเท่านั้น</p>
-    <input id="pass" type="password" placeholder="รหัสผ่านทีมงาน" autocomplete="current-password">
+    <input id="user" placeholder="User" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <input id="pass" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
     <button class="btn full" id="loginBtn">เข้าสู่ระบบ</button>
     <div class="err" id="loginErr"></div>
   </section>
@@ -177,12 +178,13 @@ async function start(){
       sessionStorage.setItem("s27pass", PASS);
       $("login").hidden = true; $("app").hidden = false;
       clearInterval(timer); timer = setInterval(()=>load().catch(()=>{}), 30000);
-    } else { sessionStorage.removeItem("s27pass"); $("loginErr").textContent = "รหัสผ่านไม่ถูกต้อง"; }
+    } else { sessionStorage.removeItem("s27pass"); $("loginErr").textContent = "User หรือรหัสผ่านไม่ถูกต้อง"; }
   }catch(_){ $("loginErr").textContent = "เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง"; }
   $("loginBtn").removeAttribute("aria-disabled"); $("loginBtn").textContent="เข้าสู่ระบบ";
 }
-$("loginBtn").onclick = () => { PASS = $("pass").value; start(); };
-$("pass").addEventListener("keydown", e => { if(e.key==="Enter"){ PASS=$("pass").value; start(); }});
+const creds = () => $("user").value.trim().toLowerCase() + ":" + $("pass").value;
+$("loginBtn").onclick = () => { PASS = creds(); start(); };
+["user","pass"].forEach(i => $(i).addEventListener("keydown", e => { if(e.key==="Enter"){ PASS = creds(); start(); }}));
 $("refresh").onclick = () => load().catch(()=>{});
 $("q").addEventListener("input", render); $("f").addEventListener("change", render);
 $("logout").onclick = () => { sessionStorage.removeItem("s27pass"); location.reload(); };
