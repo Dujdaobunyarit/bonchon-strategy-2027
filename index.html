@@ -94,7 +94,6 @@ input:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(61,139,255,.25)}
       <div class="who" id="rName"></div>
       <div class="pos" id="rPos"></div>
       <div class="note">🎁 <b>ของขวัญจับฉลาก:</b> มูลค่า 100 บาทขึ้นไป ธีมสีแดงหรือสีน้ำเงิน<br><b>(ห้ามนำของกินมาจับ)</b><br>📸 แคปหน้าจอนี้เก็บไว้ได้เลย</div>
-      <button class="link" id="regAgain">ลงทะเบียนให้คนอื่น</button>
     </div>
   </section>
 
@@ -169,7 +168,6 @@ $("regBtn").onclick = async () => {
   }catch(err){ $("regErr").textContent = "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง หรือแจ้งทีมงาน"; }
   finally{ $("regBtn").disabled = false; $("regBtn").textContent = "ลงทะเบียน 🥊"; }
 };
-$("regAgain").onclick = () => { ["email","name","pos"].forEach(i=>$(i).value=""); $("regDone").hidden=true; $("regForm").hidden=false; $("email").focus(); };
 
 // check-in
 let timer, seq = 0;
