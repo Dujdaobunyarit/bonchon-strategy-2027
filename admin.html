@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · Bonchon Strategy 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,600;0,800;1,800&display=swap" rel="stylesheet">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{--red:#e3121b;--red2:#ff3b3b;--blue:#1452e6;--blue2:#3d8bff;--ink:#f4f6fb;--mute:#9aa3b5;--line:#2a2f3c;--green:#22c55e}
+*{box-sizing:border-box}
+html,body{margin:0;background:#05060a;color:var(--ink);font-family:Kanit,system-ui,sans-serif}
+body{min-height:100vh;background:radial-gradient(50% 30% at 0% 0%,rgba(227,18,27,.22),transparent 70%),radial-gradient(50% 30% at 100% 0%,rgba(20,82,230,.22),transparent 70%),#05060a}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+header img{height:64px;border-radius:10px}
+header h1{margin:0;font-size:24px;font-style:italic;font-weight:800;text-transform:uppercase}
+header h1 span{color:var(--red2)}
+header p{margin:0;color:var(--mute);font-size:14px}
+.card{background:linear-gradient(180deg,#141824,#0c0f16);border:1px solid var(--line);border-radius:16px;padding:18px}
+.login{max-width:380px;margin:60px auto}
+.login h2{margin:0 0 6px;font-style:italic;font-weight:800}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:#07090e;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,select:focus{border-color:var(--blue2)}
+.login input{width:100%;margin-top:10px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--red),#a00c12)}
+.btn.blue{background:linear-gradient(135deg,var(--blue),#0b2f8c)}
+.btn.ghost{background:#0b0e15;border:1px solid var(--line);color:var(--ink)}
+.btn.full{width:100%;justify-content:center;margin-top:14px;padding:12px}
+.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.err{color:#ff8a8a;font-size:14px;margin-top:10px;min-height:1em}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat{padding:14px 16px}
+.stat .k{color:var(--mute);font-size:13px}
+.stat .v{font-size:34px;font-weight:800;font-style:italic;line-height:1.1}
+.stat .v small{font-size:16px;color:var(--mute);font-style:normal;font-weight:400}
+.bar{height:6px;border-radius:99px;background:#1b2030;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--blue2))}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input{flex:1;min-width:180px}
+.tools .upd{color:var(--mute);font-size:13px;margin-left:auto}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#0f1320;color:var(--mute);font-weight:600;position:sticky;top:0}
+td.no{font-weight:800;font-style:italic;color:var(--red2);text-align:center}
+tbody tr:hover{background:#0f1320}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.ok{background:rgba(34,197,94,.15);color:#6ee79b}
+.pill.no{background:#1b2030;color:var(--mute)}
+.pill.walk{background:rgba(250,204,21,.15);color:#fde68a}
+.empty{color:var(--mute);text-align:center;padding:24px}
+[hidden]{display:none!important}
+@media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="hero.jpg" alt="">
+    <div><h1>Admin · <span>Check-in</span> Dashboard</h1><p>Bonchon Strategy 2027 · 3 Dec 2026 · Amara Bangkok Hotel</p></div>
+  </header>
+
+  <section class="card login" id="login">
+    <h2>เข้าสู่ระบบหลังบ้าน</h2>
+    <p style="color:var(--mute);margin:0;font-size:14px">สำหรับทีมงานเท่านั้น</p>
+    <input id="pass" type="password" placeholder="รหัสผ่านทีมงาน" autocomplete="current-password">
+    <button class="btn full" id="loginBtn">เข้าสู่ระบบ</button>
+    <div class="err" id="loginErr"></div>
+  </section>
+
+  <main id="app" hidden>
+    <div class="stats">
+      <div class="card stat"><div class="k">ผู้ได้รับเชิญ</div><div class="v" id="sInv">–</div></div>
+      <div class="card stat"><div class="k">ลงทะเบียนแล้ว</div><div class="v" id="sReg">–</div><div class="bar"><i id="bReg" style="width:0"></i></div></div>
+      <div class="card stat"><div class="k">เช็กอินแล้ว</div><div class="v" id="sChk">–</div><div class="bar"><i id="bChk" style="width:0"></i></div></div>
+      <div class="card stat"><div class="k">Walk-in (นอกรายชื่อ)</div><div class="v" id="sWalk">–</div></div>
+    </div>
+    <div class="tools">
+      <input id="q" placeholder="ค้นหาชื่อ / อีเมล / หมายเลข">
+      <select id="f">
+        <option value="all">ทั้งหมด</option>
+        <option value="chk">เช็กอินแล้ว</option>
+        <option value="nochk">ยังไม่เช็กอิน</option>
+        <option value="reg">ลงทะเบียนแล้ว</option>
+        <option value="noreg">ยังไม่ลงทะเบียน</option>
+      </select>
+      <button class="btn ghost" id="refresh">↻ รีเฟรช</button>
+      <button class="btn blue" id="export">⬇ Export Excel</button>
+      <span class="upd" id="upd"></span>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>หมายเลข</th><th>ชื่อ-นามสกุล</th><th>อีเมล</th><th>ตำแหน่ง</th><th>ลงทะเบียน</th><th>เช็กอิน</th><th>ประเภท</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <p style="text-align:right;margin-top:14px"><button class="btn ghost" id="logout">ออกจากระบบ</button></p>
+  </main>
+</div>
+
+<script>
+const SB = "https://gwzsjlxvvpuslevlfqdt.supabase.co";
+const KEY = "sb_publishable_krV9mWs-5fZEXEGNUfVrcw_5t64sWCd";
+const $ = id => document.getElementById(id);
+let PASS = sessionStorage.getItem("s27pass") || "", ROWS = [], timer;
+
+async function load(){
+  const r = await fetch(`${SB}/rest/v1/rpc/strat27_admin_list`, {method:"POST",
+    headers:{"Content-Type":"application/json", apikey:KEY, Authorization:"Bearer "+KEY},
+    body:JSON.stringify({p_pass:PASS})});
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  const d = await r.json();
+  if(!d.ok) return false;
+  ROWS = d.rows; render();
+  $("upd").textContent = "อัปเดตล่าสุด " + new Date().toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  return true;
+}
+const fmt = t => t ? new Date(t).toLocaleString("th-TH",{timeZone:"Asia/Bangkok",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "";
+function pill(text, cls){ const s=document.createElement("span"); s.className="pill "+cls; s.textContent=text; return s; }
+function filtered(){
+  const q = $("q").value.trim().toLowerCase(), f = $("f").value;
+  return ROWS.filter(r => {
+    if(f==="chk" && !r.checked_in_at) return false;
+    if(f==="nochk" && r.checked_in_at) return false;
+    if(f==="reg" && !r.registered_at) return false;
+    if(f==="noreg" && r.registered_at) return false;
+    return !q || String(r.no)===q || r.name.toLowerCase().includes(q) || r.email.includes(q);
+  });
+}
+function render(){
+  const inv = ROWS.filter(r=>r.invited).length, reg = ROWS.filter(r=>r.registered_at).length,
+        chk = ROWS.filter(r=>r.checked_in_at).length, walk = ROWS.length - inv, tot = ROWS.length || 1;
+  $("sInv").textContent = inv; $("sWalk").textContent = walk;
+  $("sReg").replaceChildren(String(reg), Object.assign(document.createElement("small"),{textContent:" / "+ROWS.length}));
+  $("sChk").replaceChildren(String(chk), Object.assign(document.createElement("small"),{textContent:" / "+ROWS.length}));
+  $("bReg").style.width = (reg/tot*100)+"%"; $("bChk").style.width = (chk/tot*100)+"%";
+  const tb = $("tb"), list = filtered(); tb.replaceChildren();
+  if(!list.length){ const tr=document.createElement("tr"), td=document.createElement("td"); td.colSpan=7; td.className="empty"; td.textContent="ไม่มีรายชื่อตามเงื่อนไข"; tr.append(td); tb.append(tr); return; }
+  for(const r of list){
+    const tr = document.createElement("tr");
+    const cells = [r.no, r.name, r.email, r.position||""].map(v=>{const td=document.createElement("td"); td.textContent=v; return td;});
+    cells[0].className="no";
+    const reg=document.createElement("td"); reg.append(r.registered_at ? pill("✓ "+fmt(r.registered_at),"ok") : pill("ยังไม่ลงทะเบียน","no"));
+    const ck=document.createElement("td"); ck.append(r.checked_in_at ? pill("✓ "+fmt(r.checked_in_at),"ok") : pill("ยังไม่เช็กอิน","no"));
+    const ty=document.createElement("td"); ty.append(r.invited ? pill("ผู้ได้รับเชิญ","no") : pill("Walk-in","walk"));
+    tr.append(...cells, reg, ck, ty); tb.append(tr);
+  }
+}
+function toSheet(list){
+  const ws = XLSX.utils.json_to_sheet(list.map(r=>({
+    "หมายเลข": r.no, "ชื่อ-นามสกุล (EN)": r.name, "อีเมล": r.email, "ตำแหน่ง": r.position||"",
+    "ลงทะเบียน": r.registered_at ? fmt(r.registered_at) : "", "เช็กอิน": r.checked_in_at ? fmt(r.checked_in_at) : "",
+    "สถานะ": r.checked_in_at ? "เช็กอินแล้ว" : "ยังไม่เช็กอิน", "ประเภท": r.invited ? "ผู้ได้รับเชิญ" : "Walk-in"})));
+  ws["!cols"] = [{wch:9},{wch:32},{wch:34},{wch:26},{wch:18},{wch:18},{wch:14},{wch:13}];
+  ws["!autofilter"] = {ref: ws["!ref"]};
+  return ws;
+}
+$("export").onclick = async () => {
+  $("export").setAttribute("aria-disabled","true");
+  try{ await load(); }catch(_){}
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, toSheet(ROWS.filter(r=>r.checked_in_at).sort((a,b)=>a.checked_in_at.localeCompare(b.checked_in_at))), "เช็กอินแล้ว");
+  XLSX.utils.book_append_sheet(wb, toSheet(ROWS.filter(r=>!r.checked_in_at)), "ยังไม่เช็กอิน");
+  XLSX.utils.book_append_sheet(wb, toSheet(ROWS), "ทั้งหมด");
+  const stamp = new Date().toLocaleString("sv-SE",{timeZone:"Asia/Bangkok"}).slice(0,16).replace(/[-: ]/g,"");
+  XLSX.writeFile(wb, `Strategy2027_Checkin_${stamp}.xlsx`);
+  $("export").removeAttribute("aria-disabled");
+};
+
+async function start(){
+  $("loginErr").textContent=""; $("loginBtn").setAttribute("aria-disabled","true"); $("loginBtn").textContent="กำลังตรวจสอบ...";
+  try{
+    if(await load()){
+      sessionStorage.setItem("s27pass", PASS);
+      $("login").hidden = true; $("app").hidden = false;
+      clearInterval(timer); timer = setInterval(()=>load().catch(()=>{}), 30000);
+    } else { sessionStorage.removeItem("s27pass"); $("loginErr").textContent = "รหัสผ่านไม่ถูกต้อง"; }
+  }catch(_){ $("loginErr").textContent = "เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง"; }
+  $("loginBtn").removeAttribute("aria-disabled"); $("loginBtn").textContent="เข้าสู่ระบบ";
+}
+$("loginBtn").onclick = () => { PASS = $("pass").value; start(); };
+$("pass").addEventListener("keydown", e => { if(e.key==="Enter"){ PASS=$("pass").value; start(); }});
+$("refresh").onclick = () => load().catch(()=>{});
+$("q").addEventListener("input", render); $("f").addEventListener("change", render);
+$("logout").onclick = () => { sessionStorage.removeItem("s27pass"); location.reload(); };
+if(PASS) start();
+</script>
+</body>
+</html>
