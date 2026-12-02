@@ -29,6 +29,7 @@ body{min-height:100vh;background:radial-gradient(60% 40% at 0% 20%,rgba(227,18,2
 .q .t{font-size:15px;margin-bottom:10px}
 .q .t i{color:var(--mute);font-style:normal;font-weight:600;margin-right:4px}
 .q .t small{color:var(--mute)}
+.q .t .time{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--red),var(--blue));border-radius:6px;padding:1px 8px;margin-right:6px;vertical-align:1px}
 .q.miss .t{color:#ff9a9a}
 .stars{display:flex;gap:6px}
 .stars button{all:unset;cursor:pointer;flex:1;text-align:center;padding:8px 0 6px;border-radius:10px;background:#07090e;border:1.5px solid var(--line);font-size:22px;line-height:1;color:#3a4152;transition:transform .08s}
@@ -75,24 +76,26 @@ textarea:focus{border-color:var(--blue2)}
 const SB = "https://gwzsjlxvvpuslevlfqdt.supabase.co";
 const KEY = "sb_publishable_krV9mWs-5fZEXEGNUfVrcw_5t64sWCd";
 const SECTIONS = [
-  {title:"ภาพรวม", qs:[{id:"q1", type:"star", t:"ความพึงพอใจต่องานในภาพรวม"}]},
+  {title:"ภาพรวม", qs:[
+    {id:"q1", type:"star", t:"ความพึงพอใจต่องานในภาพรวม"},
+    {id:"q2", type:"star", t:"บรรยากาศการสร้างความสัมพันธ์ระหว่างทีม / แผนก"}]},
   {title:"สถานที่และอาหาร", qs:[
-    {id:"q2", type:"star", t:"ความสะดวกในการเดินทางมา Amara Bangkok"},
-    {id:"q3", type:"star", t:"ห้อง Tanjong Pagar Grand Ballroom (เสียง แสง อุณหภูมิ ที่นั่ง)"},
-    {id:"q4", type:"star", t:"อาหารกลางวันที่ Element (B1)"},
+    {id:"q3", type:"star", t:"ความสะดวกในการเดินทางมา Amara Bangkok"},
+    {id:"q4", type:"star", t:"ห้อง Tanjong Pagar Grand Ballroom (เสียง แสง อุณหภูมิ ที่นั่ง)"},
     {id:"q5", type:"star", t:"อาหารและเครื่องดื่มช่วงปาร์ตี้"}]},
-  {title:"กิจกรรม", qs:[
-    {id:"q6", type:"star", t:"2027 Vision Board — สนุก และช่วยให้เห็นเป้าหมายปีหน้าร่วมกัน"},
-    {id:"q7", type:"star", t:"ปาร์ตี้ FIGHT FOR FUN, PARTY LIKE A CHAMP!"},
-    {id:"q8", type:"star", t:"ศึกชิงจับของขวัญ ทีมแดง ปะทะ ทีมน้ำเงิน"},
-    {id:"q9", type:"star", t:"บรรยากาศการสร้างความสัมพันธ์ระหว่างทีม / แผนก"}]},
+  {title:"คุณชื่นชอบกิจกรรมแค่ไหน", qs:[
+    {id:"q6", type:"star", time:"12:30 – 13:30", t:"Lunch at Element (B1 Floor)"},
+    {id:"q7", type:"star", time:"13:30 – 16:00", t:"Bonchon 2027 Strategy Workshop"},
+    {id:"q8", type:"star", time:"16:30 – 17:30", t:"2027 Vision Board"},
+    {id:"q9", type:"star", time:"18:00 – 23:00", t:"FIGHT FOR FUN, PARTY LIKE A CHAMP!"},
+    {id:"q10", type:"star", time:"ช่วงปาร์ตี้", t:"ศึกชิงจับของขวัญ ทีมแดง ปะทะ ทีมน้ำเงิน"}]},
   {title:"เพื่อพัฒนาปีหน้า", qs:[
-    {id:"q10", type:"multi", t:"ช่วงไหนที่คุณชอบที่สุด", hint:"เลือกได้มากกว่า 1", opts:["Lunch","Vision Board","ปาร์ตี้","จับฉลากของขวัญ","สถานที่"]},
-    {id:"q11", type:"multi", t:"ปีหน้าควรปรับปรุงเรื่องไหน", hint:"เลือกได้มากกว่า 1", opts:["สถานที่","อาหาร","กิจกรรม","ของขวัญ / จับฉลาก","อื่น ๆ"]},
-    {id:"q12", type:"text", t:"ไอเดียกิจกรรม ธีม หรือสถานที่ที่อยากให้มีปีหน้า", hint:"ไม่บังคับ"},
-    {id:"q13", type:"text", t:"ข้อเสนอแนะเพิ่มเติม", hint:"ไม่บังคับ"}]}
+    {id:"q11", type:"multi", t:"กิจกรรมไหนที่คุณชอบที่สุด", hint:"เลือกได้มากกว่า 1", opts:["Lunch","Strategy Workshop","Vision Board","ปาร์ตี้","จับฉลากของขวัญ"]},
+    {id:"q12", type:"multi", t:"ปีหน้าควรปรับปรุงเรื่องไหน", hint:"เลือกได้มากกว่า 1", opts:["สถานที่","อาหาร","กิจกรรม","ของขวัญ / จับฉลาก","อื่น ๆ"]},
+    {id:"q13", type:"text", t:"ไอเดียกิจกรรม ธีม หรือสถานที่ที่อยากให้มีปีหน้า", hint:"ไม่บังคับ"},
+    {id:"q14", type:"text", t:"ข้อเสนอแนะเพิ่มเติม", hint:"ไม่บังคับ"}]}
 ];
-const LABELS = ["ปรับปรุง","พอใช้","ดี","ดีมาก","ยอดเยี่ยม"];
+const LABELS = ["ปรับปรุง","พอใช้","ดี","ดีมาก","ยอดเยี่ยม"], LIKE = ["ไม่ชอบเลย","ชอบน้อย","ชอบปานกลาง","ชอบมาก","ชอบมากที่สุด"];
 const ans = {};
 const form = document.getElementById("form");
 let n = 0;
@@ -104,7 +107,9 @@ SECTIONS.forEach((s, si) => {
     const box = document.createElement("div"); box.className = "q"; box.id = "box-"+q.id;
     const t = document.createElement("div"); t.className = "t";
     const num = document.createElement("i"); num.textContent = n + ".";
-    t.append(num, q.t); if (q.hint) { const sm=document.createElement("small"); sm.textContent = " ("+q.hint+")"; t.append(sm); }
+    t.append(num);
+    if (q.time) { const tm=document.createElement("span"); tm.className="time"; tm.textContent=q.time; t.append(tm); }
+    t.append(q.t); if (q.hint) { const sm=document.createElement("small"); sm.textContent = " ("+q.hint+")"; t.append(sm); }
     box.append(t);
     if (q.type === "star") {
       const row = document.createElement("div"); row.className = "stars"; row.setAttribute("role","radiogroup");
@@ -115,7 +120,8 @@ SECTIONS.forEach((s, si) => {
         row.append(btn);
       }
       const sc = document.createElement("div"); sc.className="scale";
-      const l=document.createElement("span"); l.textContent="1 = "+LABELS[0]; const r=document.createElement("span"); r.textContent="5 = "+LABELS[4]; sc.append(l,r);
+      const L = q.time ? LIKE : LABELS;
+      const l=document.createElement("span"); l.textContent="1 = "+L[0]; const r=document.createElement("span"); r.textContent="5 = "+L[4]; sc.append(l,r);
       box.append(row, sc);
     } else if (q.type === "multi") {
       ans[q.id] = [];
@@ -140,11 +146,11 @@ const err = document.createElement("div"); err.className="err";
 sub.append(btn, err); form.append(sub);
 
 function finish(){ form.hidden = true; document.getElementById("done").hidden = false; scrollTo({top:0,behavior:"smooth"}); }
-if (localStorage.getItem("s27survey") === "done") finish();
+if (localStorage.getItem("s27survey2") === "done") finish();
 
 form.onsubmit = async e => {
   e.preventDefault(); err.textContent = "";
-  const miss = []; for (let i=1;i<=9;i++) if(!ans["q"+i]) miss.push("q"+i);
+  const miss = []; for (let i=1;i<=10;i++) if(!ans["q"+i]) miss.push("q"+i);
   miss.forEach(id => document.getElementById("box-"+id).classList.add("miss"));
   if (miss.length) { err.textContent = "กรุณาให้คะแนนให้ครบทุกข้อ (ข้อที่ยังไม่ได้ตอบเป็นสีแดง)"; document.getElementById("box-"+miss[0]).scrollIntoView({behavior:"smooth",block:"center"}); return; }
   btn.setAttribute("aria-disabled","true"); btn.textContent = "กำลังส่ง...";
@@ -153,7 +159,7 @@ form.onsubmit = async e => {
       headers:{"Content-Type":"application/json", apikey:KEY, Authorization:"Bearer "+KEY}, body:JSON.stringify({p:ans})});
     const d = await r.json();
     if (!r.ok || !d.ok) throw 0;
-    localStorage.setItem("s27survey","done"); finish();
+    localStorage.setItem("s27survey2","done"); finish();
   } catch(_) { err.textContent = "ส่งไม่สำเร็จ ลองใหม่อีกครั้ง"; }
   btn.removeAttribute("aria-disabled"); btn.textContent = "ส่งแบบประเมิน 🥊";
 };
