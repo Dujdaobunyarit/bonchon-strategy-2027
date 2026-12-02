@@ -118,7 +118,7 @@ tbody tr:hover{background:#0f1320}
       <div class="card stat"><div class="k">ผู้ได้รับเชิญ</div><div class="v" id="sInv">–</div></div>
       <div class="card stat"><div class="k">ลงทะเบียนแล้ว</div><div class="v" id="sReg">–</div><div class="bar"><i id="bReg" style="width:0"></i></div></div>
       <div class="card stat"><div class="k">เช็กอินแล้ว</div><div class="v" id="sChk">–</div><div class="bar"><i id="bChk" style="width:0"></i></div></div>
-      <div class="card stat"><div class="k">Walk-in (นอกรายชื่อ)</div><div class="v" id="sWalk">–</div></div>
+      <div class="card stat"><div class="k">🎁 นำของขวัญมา (ลุ้นจับฉลาก)</div><div class="v" id="sGift">–</div><div class="k" id="sWalk" style="margin-top:4px"></div></div>
     </div>
     <div class="tools">
       <input id="q" placeholder="ค้นหาชื่อ / อีเมล / หมายเลข">
@@ -128,6 +128,8 @@ tbody tr:hover{background:#0f1320}
         <option value="nochk">ยังไม่เช็กอิน</option>
         <option value="reg">ลงทะเบียนแล้ว</option>
         <option value="noreg">ยังไม่ลงทะเบียน</option>
+        <option value="gift">🎁 นำของขวัญมา</option>
+        <option value="nogift">เช็กอินแต่ไม่ได้นำของขวัญ</option>
       </select>
       <button class="btn ghost" id="refresh">↻ รีเฟรช</button>
       <button class="btn blue" id="export">⬇ Export Excel</button>
@@ -135,7 +137,7 @@ tbody tr:hover{background:#0f1320}
     </div>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>หมายเลข</th><th>ชื่อ-นามสกุล</th><th>อีเมล</th><th>ตำแหน่ง</th><th>ลงทะเบียน</th><th>เช็กอิน</th><th>ประเภท</th></tr></thead>
+        <thead><tr><th>หมายเลข</th><th>ชื่อ-นามสกุล</th><th>อีเมล</th><th>ตำแหน่ง</th><th>ลงทะเบียน</th><th>เช็กอิน</th><th>ของขวัญ</th><th>ประเภท</th></tr></thead>
         <tbody id="tb"></tbody>
       </table>
     </div>
@@ -170,18 +172,21 @@ function filtered(){
     if(f==="nochk" && r.checked_in_at) return false;
     if(f==="reg" && !r.registered_at) return false;
     if(f==="noreg" && r.registered_at) return false;
+    if(f==="gift" && !r.gift) return false;
+    if(f==="nogift" && (!r.checked_in_at || r.gift)) return false;
     return !q || String(r.no)===q || r.name.toLowerCase().includes(q) || r.email.includes(q);
   });
 }
 function render(){
   const inv = ROWS.filter(r=>r.invited).length, reg = ROWS.filter(r=>r.registered_at).length,
-        chk = ROWS.filter(r=>r.checked_in_at).length, walk = ROWS.length - inv, tot = ROWS.length || 1;
-  $("sInv").textContent = inv; $("sWalk").textContent = walk;
+        chk = ROWS.filter(r=>r.checked_in_at).length, walk = ROWS.length - inv, gift = ROWS.filter(r=>r.gift).length, tot = ROWS.length || 1;
+  $("sInv").textContent = inv; $("sWalk").textContent = "Walk-in (นอกรายชื่อ): " + walk + " คน";
+  $("sGift").replaceChildren(String(gift), Object.assign(document.createElement("small"),{textContent:" / เช็กอิน "+chk}));
   $("sReg").replaceChildren(String(reg), Object.assign(document.createElement("small"),{textContent:" / "+ROWS.length}));
   $("sChk").replaceChildren(String(chk), Object.assign(document.createElement("small"),{textContent:" / "+ROWS.length}));
   $("bReg").style.width = (reg/tot*100)+"%"; $("bChk").style.width = (chk/tot*100)+"%";
   const tb = $("tb"), list = filtered(); tb.replaceChildren();
-  if(!list.length){ const tr=document.createElement("tr"), td=document.createElement("td"); td.colSpan=7; td.className="empty"; td.textContent="ไม่มีรายชื่อตามเงื่อนไข"; tr.append(td); tb.append(tr); return; }
+  if(!list.length){ const tr=document.createElement("tr"), td=document.createElement("td"); td.colSpan=8; td.className="empty"; td.textContent="ไม่มีรายชื่อตามเงื่อนไข"; tr.append(td); tb.append(tr); return; }
   for(const r of list){
     const tr = document.createElement("tr");
     const cells = [r.no, r.name, r.email, r.position||""].map(v=>{const td=document.createElement("td"); td.textContent=v; return td;});
@@ -189,15 +194,16 @@ function render(){
     const reg=document.createElement("td"); reg.append(r.registered_at ? pill("✓ "+fmt(r.registered_at),"ok") : pill("ยังไม่ลงทะเบียน","no"));
     const ck=document.createElement("td"); ck.append(r.checked_in_at ? pill("✓ "+fmt(r.checked_in_at),"ok") : pill("ยังไม่เช็กอิน","no"));
     const ty=document.createElement("td"); ty.append(r.invited ? pill("ผู้ได้รับเชิญ","no") : pill("Walk-in","walk"));
-    tr.append(...cells, reg, ck, ty); tb.append(tr);
+    const gf=document.createElement("td"); gf.append(r.gift ? pill("🎁 นำมา","ok") : (r.checked_in_at ? pill("ไม่ได้นำมา","no") : pill("–","no")));
+    tr.append(...cells, reg, ck, gf, ty); tb.append(tr);
   }
 }
 function toSheet(list){
   const ws = XLSX.utils.json_to_sheet(list.map(r=>({
     "หมายเลข": r.no, "ชื่อ-นามสกุล (EN)": r.name, "อีเมล": r.email, "ตำแหน่ง": r.position||"",
     "ลงทะเบียน": r.registered_at ? fmt(r.registered_at) : "", "เช็กอิน": r.checked_in_at ? fmt(r.checked_in_at) : "",
-    "สถานะ": r.checked_in_at ? "เช็กอินแล้ว" : "ยังไม่เช็กอิน", "ประเภท": r.invited ? "ผู้ได้รับเชิญ" : "Walk-in"})));
-  ws["!cols"] = [{wch:9},{wch:32},{wch:34},{wch:26},{wch:18},{wch:18},{wch:14},{wch:13}];
+    "สถานะ": r.checked_in_at ? "เช็กอินแล้ว" : "ยังไม่เช็กอิน", "ของขวัญ": r.gift ? "นำมา" : (r.checked_in_at ? "ไม่ได้นำมา" : ""), "ประเภท": r.invited ? "ผู้ได้รับเชิญ" : "Walk-in"})));
+  ws["!cols"] = [{wch:9},{wch:32},{wch:34},{wch:26},{wch:18},{wch:18},{wch:14},{wch:12},{wch:13}];
   ws["!autofilter"] = {ref: ws["!ref"]};
   return ws;
 }
@@ -205,6 +211,7 @@ $("export").onclick = async () => {
   $("export").setAttribute("aria-disabled","true");
   try{ await load(); }catch(_){}
   const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, toSheet(ROWS.filter(r=>r.gift)), "นำของขวัญมา (ลุ้นจับฉลาก)");
   XLSX.utils.book_append_sheet(wb, toSheet(ROWS.filter(r=>r.checked_in_at).sort((a,b)=>a.checked_in_at.localeCompare(b.checked_in_at))), "เช็กอินแล้ว");
   XLSX.utils.book_append_sheet(wb, toSheet(ROWS.filter(r=>!r.checked_in_at)), "ยังไม่เช็กอิน");
   XLSX.utils.book_append_sheet(wb, toSheet(ROWS), "ทั้งหมด");
