@@ -100,6 +100,12 @@ input:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(61,139,255,.25)}
       <div class="err" id="giftErr"></div>
       <button class="link" id="giftBack">← กลับไปเลือกอีเมลใหม่</button>
     </div>
+    <div id="closedBox" class="result" hidden>
+      <div class="ok">🔒</div>
+      <h2>ปิดการลงทะเบียนแล้ว</h2>
+      <p class="hint" style="margin-bottom:0">ระบบลงทะเบียน / เช็กอินออนไลน์ปิดแล้ว<br>กรุณาติดต่อทีมงานที่หน้างานค่ะ</p>
+      <div class="fun">ขอให้สนุกกับงานนะคะ! 🥊</div>
+    </div>
     <div id="chkDone" class="result" hidden>
       <div class="ok">✅</div>
       <div class="who" id="cName"></div>
@@ -160,7 +166,7 @@ async function search(){
 }
 const T = t => new Date(t).toLocaleTimeString("th-TH",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"});
 let pending = null;   // {kind:"row", row} | {kind:"walk", email, name}
-function show(id){ for(const x of ["chkForm","giftAsk","chkDone"]) $(x).hidden = x!==id; scrollTo({top:0,behavior:"smooth"}); }
+function show(id){ for(const x of ["chkForm","giftAsk","chkDone","closedBox"]) $(x).hidden = x!==id; scrollTo({top:0,behavior:"smooth"}); }
 function done(r){
   $("cName").textContent = r.name; $("cEmail").textContent = r.email;
   const g = !!r.gift && r.no != null;
@@ -179,6 +185,7 @@ async function answer(gift){
     const r = pending.kind === "row"
       ? await rpc("strat27_checkin_gift",{p_key:pending.row.key, p_gift:gift})
       : await rpc("strat27_walkin_gift",{p_email:pending.email, p_name:pending.name, p_gift:gift});
+    if(r.closed){ show("closedBox"); return; }
     if(!r.ok) throw 0;
     done(r);
   }catch(_){ $("giftErr").textContent = "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง หรือแจ้งทีมงาน"; }
@@ -213,10 +220,11 @@ $("q").focus({preventScroll:true});
 const FORCE = new URLSearchParams(location.search).get("force") === "checkin";
 function idle(){ return !$("chkForm").hidden && !$("q").value.trim() && $("walk").hidden; }
 async function checkMode(first){
-  if (FORCE) return;
   try{
     const m = await rpc("strat27_get_mode",{});
-    if (m === "survey" && (first || idle())) location.replace("survey.html");
+    if (m === "survey" && !FORCE && (first || idle())) location.replace("survey.html");
+    else if (m === "closed" && (first || idle())) show("closedBox");
+    else if (m === "checkin" && !$("closedBox").hidden) show("chkForm");
   }catch(_){}
 }
 checkMode(true);

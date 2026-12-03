@@ -75,6 +75,7 @@ tbody tr:hover{background:#0f1320}
 .seg{display:flex;background:#0b0e15;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
 .seg button{all:unset;cursor:pointer;padding:10px 16px;border-radius:9px;font-weight:600;color:var(--mute)}
 .seg button.on[data-m=checkin]{background:linear-gradient(135deg,var(--blue),#0b2f8c);color:#fff}
+.seg button.on[data-m=closed]{background:#3a3f4d;color:#fff}
 .seg button.on[data-m=survey]{background:linear-gradient(135deg,var(--red),#a00c12);color:#fff}
 .seg button[disabled]{opacity:.5;pointer-events:none}
 </style>
@@ -105,6 +106,7 @@ tbody tr:hover{background:#0f1320}
       <div class="seg" id="modeSeg">
         <button data-m="checkin">✅ เช็กอิน</button>
         <button data-m="survey">📝 แบบประเมิน</button>
+        <button data-m="closed">🔒 ปิดลงทะเบียน</button>
       </div>
     </div>
     <div class="vtabs">
@@ -263,16 +265,18 @@ $("refresh").onclick = () => load().catch(()=>{});
 $("q").addEventListener("input", render); $("f").addEventListener("change", render);
 $("logout").onclick = () => { sessionStorage.removeItem("s27pass"); location.reload(); };
 // ---------- โหมดลิงก์หลัก ----------
-const MODE_TXT = {checkin:"✅ หน้าเช็กอิน", survey:"📝 หน้าแบบประเมิน"};
+const MODE_TXT = {checkin:"✅ หน้าเช็กอิน", survey:"📝 หน้าแบบประเมิน", closed:"🔒 ปิดลงทะเบียนแล้ว"};
 function showMode(m){
   $("modeNow").textContent = MODE_TXT[m] || "–";
-  $("modeNow").style.color = m==="survey" ? "var(--red2)" : "var(--blue2)";
+  $("modeNow").style.color = m==="survey" ? "var(--red2)" : m==="closed" ? "var(--mute)" : "var(--blue2)";
   document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.m===m));
 }
 async function loadMode(){ try{ showMode(await rpc("strat27_get_mode",{})); }catch(_){} }
 document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = async () => {
   const m = b.dataset.m; if (b.classList.contains("on")) return;
-  const msg = m==="survey"
+  const msg = m==="closed"
+    ? "ปิดการลงทะเบียน / เช็กอินออนไลน์?\n\nลิงก์หลักจะขึ้นว่า \"ปิดการลงทะเบียนแล้ว\" และระบบจะไม่รับเช็กอินหรือ walk-in ใหม่"
+    : m==="survey"
     ? "สลับลิงก์หลักเป็น \"แบบประเมิน\"?\n\nคนที่สแกน QR / เปิดลิงก์หลัก จะเข้าหน้าแบบประเมินทันที\n(ยังดูหมายเลขจับฉลากได้จากลิงก์เล็กในหน้าแบบประเมิน)"
     : "สลับลิงก์หลักกลับเป็น \"เช็กอิน\"?";
   if (!confirm(msg)) return;
