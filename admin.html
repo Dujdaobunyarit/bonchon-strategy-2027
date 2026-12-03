@@ -68,6 +68,15 @@ tbody tr:hover{background:#0f1320}
 @media (max-width:720px){.grid2{grid-template-columns:1fr}.hb{grid-template-columns:minmax(0,1fr) 70px 40px}}
 [hidden]{display:none!important}
 @media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+.modeCard{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.modeCard .k{color:var(--mute);font-size:13px}
+.modeCard .now{font-size:20px;font-weight:700;margin-top:2px}
+.modeCard .hint{color:var(--mute);font-size:12px;margin-top:4px}
+.seg{display:flex;background:#0b0e15;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{all:unset;cursor:pointer;padding:10px 16px;border-radius:9px;font-weight:600;color:var(--mute)}
+.seg button.on[data-m=checkin]{background:linear-gradient(135deg,var(--blue),#0b2f8c);color:#fff}
+.seg button.on[data-m=survey]{background:linear-gradient(135deg,var(--red),#a00c12);color:#fff}
+.seg button[disabled]{opacity:.5;pointer-events:none}
 </style>
 </head>
 <body>
@@ -87,6 +96,17 @@ tbody tr:hover{background:#0f1320}
   </section>
 
   <main id="app" hidden>
+    <div class="card modeCard">
+      <div>
+        <div class="k">🔗 ลิงก์หลัก / QR ที่หน้างาน ตอนนี้เปิดเป็น</div>
+        <div class="now" id="modeNow">–</div>
+        <div class="hint">สลับเมื่อใกล้จบงาน · คนที่สแกน QR เดิมจะเข้าแบบประเมินทันที (หน้าที่เปิดค้างไว้จะเปลี่ยนเองภายใน ~20 วินาที)</div>
+      </div>
+      <div class="seg" id="modeSeg">
+        <button data-m="checkin">✅ เช็กอิน</button>
+        <button data-m="survey">📝 แบบประเมิน</button>
+      </div>
+    </div>
     <div class="vtabs">
       <button id="vt-chk" aria-selected="true">✅ เช็กอิน</button>
       <button id="vt-sv" aria-selected="false">📝 แบบประเมิน</button>
@@ -149,6 +169,11 @@ tbody tr:hover{background:#0f1320}
 <script>
 const SB = "https://gwzsjlxvvpuslevlfqdt.supabase.co";
 const KEY = "sb_publishable_krV9mWs-5fZEXEGNUfVrcw_5t64sWCd";
+async function rpc(fn, body){
+  const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, {method:"POST",
+    headers:{"Content-Type":"application/json", apikey:KEY, Authorization:"Bearer "+KEY}, body:JSON.stringify(body)});
+  if(!r.ok) throw new Error("HTTP "+r.status); return r.json();
+}
 const $ = id => document.getElementById(id);
 let PASS = sessionStorage.getItem("s27pass") || "", ROWS = [], timer;
 
@@ -225,8 +250,8 @@ async function start(){
   try{
     if(await load()){
       sessionStorage.setItem("s27pass", PASS);
-      $("login").hidden = true; $("app").hidden = false;
-      clearInterval(timer); timer = setInterval(()=>{ load().catch(()=>{}); if(!$("viewSv").hidden) loadSv().catch(()=>{}); }, 30000);
+      $("login").hidden = true; $("app").hidden = false; loadMode();
+      clearInterval(timer); timer = setInterval(()=>{ load().catch(()=>{}); loadMode(); if(!$("viewSv").hidden) loadSv().catch(()=>{}); }, 30000);
     } else { sessionStorage.removeItem("s27pass"); $("loginErr").textContent = "User หรือรหัสผ่านไม่ถูกต้อง"; }
   }catch(_){ $("loginErr").textContent = "เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง"; }
   $("loginBtn").removeAttribute("aria-disabled"); $("loginBtn").textContent="เข้าสู่ระบบ";
@@ -237,6 +262,27 @@ $("loginBtn").onclick = () => { PASS = creds(); start(); };
 $("refresh").onclick = () => load().catch(()=>{});
 $("q").addEventListener("input", render); $("f").addEventListener("change", render);
 $("logout").onclick = () => { sessionStorage.removeItem("s27pass"); location.reload(); };
+// ---------- โหมดลิงก์หลัก ----------
+const MODE_TXT = {checkin:"✅ หน้าเช็กอิน", survey:"📝 หน้าแบบประเมิน"};
+function showMode(m){
+  $("modeNow").textContent = MODE_TXT[m] || "–";
+  $("modeNow").style.color = m==="survey" ? "var(--red2)" : "var(--blue2)";
+  document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.m===m));
+}
+async function loadMode(){ try{ showMode(await rpc("strat27_get_mode",{})); }catch(_){} }
+document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = async () => {
+  const m = b.dataset.m; if (b.classList.contains("on")) return;
+  const msg = m==="survey"
+    ? "สลับลิงก์หลักเป็น \"แบบประเมิน\"?\n\nคนที่สแกน QR / เปิดลิงก์หลัก จะเข้าหน้าแบบประเมินทันที\n(ยังดูหมายเลขจับฉลากได้จากลิงก์เล็กในหน้าแบบประเมิน)"
+    : "สลับลิงก์หลักกลับเป็น \"เช็กอิน\"?";
+  if (!confirm(msg)) return;
+  const all = document.querySelectorAll("#modeSeg button"); all.forEach(x=>x.disabled=true);
+  try{
+    const r = await rpc("strat27_admin_set_mode",{p_pass:PASS, p_mode:m});
+    if(!r.ok) throw 0; showMode(r.mode);
+  }catch(_){ alert("สลับไม่สำเร็จ ลองใหม่อีกครั้ง"); }
+  all.forEach(x=>x.disabled=false);
+});
 // ---------- แบบประเมิน ----------
 const SVQ = ["ความพึงพอใจต่องานในภาพรวม","บรรยากาศความสัมพันธ์ระหว่างทีม","การเดินทางมา Amara Bangkok","ห้อง Tanjong Pagar Grand Ballroom","อาหารและเครื่องดื่มช่วงปาร์ตี้","ชื่นชอบ: Lunch at Element","ชื่นชอบ: Bonchon 2027 Strategy Workshop","ชื่นชอบ: 2027 Vision Board","ชื่นชอบ: FIGHT FOR FUN Party","ชื่นชอบ: ศึกชิงจับของขวัญ"];
 const Q10 = ["Lunch","Strategy Workshop","Vision Board","ปาร์ตี้","จับฉลากของขวัญ"], Q11 = ["สถานที่","อาหาร","กิจกรรม","ของขวัญ / จับฉลาก","อื่น ๆ"];

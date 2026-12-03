@@ -208,6 +208,19 @@ $("walkBtn").onclick = () => {
   askGift(n, e);
 };
 $("q").focus({preventScroll:true});
+
+/* โหมดลิงก์หลัก: แอดมินสลับเป็น "แบบประเมิน" ได้จากหลังบ้าน (?force=checkin = เปิดหน้าเช็กอินเสมอ) */
+const FORCE = new URLSearchParams(location.search).get("force") === "checkin";
+function idle(){ return !$("chkForm").hidden && !$("q").value.trim() && $("walk").hidden; }
+async function checkMode(first){
+  if (FORCE) return;
+  try{
+    const m = await rpc("strat27_get_mode",{});
+    if (m === "survey" && (first || idle())) location.replace("survey.html");
+  }catch(_){}
+}
+checkMode(true);
+setInterval(() => checkMode(false), 20000);
 </script>
 </body>
 </html>
